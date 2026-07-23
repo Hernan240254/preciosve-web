@@ -16,6 +16,9 @@
   const resultCard = $("resultCard");
   const resultMain = $("resultMain");
   const resultAll = $("resultAll");
+  const resultAllExtra = $("resultAllExtra");
+  const fromCurrency = $("fromCurrency");
+  const amountInput = $("amountInput");
 
   // —— Parsers ——
   function parseAmount(raw) {
@@ -222,16 +225,55 @@
     };
   }
 
-  function showResult(amount, currency) {
-    hideError();
-    const r = convert(amount, currency);
-    resultCard.classList.remove("hidden");
-    resultMain.textContent = `${fmt(r.input.amount, r.input.currency)} →`;
-    resultAll.innerHTML = `
+  function renderTriplet(target, r) {
+    if (!target) return;
+    target.innerHTML = `
       <div><span>Bolívares</span><strong>${fmt(r.ves, "VES")}</strong></div>
       <div><span>Dólares</span><strong>${fmt(r.usd, "USD")}</strong></div>
       <div><span>Euros</span><strong>${fmt(r.eur, "EUR")}</strong></div>
     `;
+  }
+
+  function clearLiveResult() {
+    if (!resultAll) return;
+    resultAll.innerHTML = `
+      <div><span>Bolívares</span><strong>—</strong></div>
+      <div><span>Dólares</span><strong>—</strong></div>
+      <div><span>Euros</span><strong>—</strong></div>
+    `;
+  }
+
+  function showResult(amount, currency, { fromWrite = false } = {}) {
+    hideError();
+    const r = convert(amount, currency);
+    renderTriplet(resultAll, r);
+    if (!fromWrite) {
+      resultCard.classList.remove("hidden");
+      resultMain.textContent = `${fmt(r.input.amount, r.input.currency)} →`;
+      renderTriplet(resultAllExtra, r);
+    } else {
+      resultCard.classList.add("hidden");
+    }
+  }
+
+  function liveConvertFromWrite() {
+    const raw = amountInput.value.trim();
+    if (!raw) {
+      clearLiveResult();
+      hideError();
+      return;
+    }
+    const amount = parseAmount(raw);
+    if (amount == null || amount < 0) {
+      clearLiveResult();
+      return;
+    }
+    try {
+      showResult(amount, fromCurrency.value, { fromWrite: true });
+    } catch (e) {
+      clearLiveResult();
+      showError(e.message);
+    }
   }
 
   function showError(msg) {
@@ -305,25 +347,29 @@
     });
   });
 
-  // —— Write ——
-  $("btnConvert").addEventListener("click", () => {
-    const amount = parseAmount($("amountInput").value);
-    if (amount == null || amount < 0) {
-      showError("Escribe un monto válido (ej: 1.250,50).");
-      return;
-    }
-    try {
-      showResult(amount, $("fromCurrency").value);
-    } catch (e) {
-      showError(e.message);
-    }
+  // —— Write (live, like Android) ——
+  amountInput.addEventListener("input", liveConvertFromWrite);
+  amountInput.addEventListener("change", liveConvertFromWrite);
+
+  document.querySelectorAll(".pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      fromCurrency.value = btn.dataset.currency;
+      liveConvertFromWrite();
+    });
   });
 
-  $("amountInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") $("btnConvert").click();
+  amountInput.addEventListener("focus", () => {
+    // Keep the live result above the iPhone keyboard.
+    requestAnimationFrame(() => {
+      $("liveResult")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
   });
 
-  $("btnRefresh").addEventListener("click", () => loadRates(true));
+  $("btnRefresh").addEventListener("click", () => {
+    loadRates(true).then(() => liveConvertFromWrite());
+  });
 
   // —— Camera ——
   async function startCamera() {

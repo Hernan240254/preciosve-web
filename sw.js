@@ -1,4 +1,4 @@
-const CACHE = "preciove-v1";
+const CACHE = "preciove-v2";
 const ASSETS = [
   "./",
   "./index.html",

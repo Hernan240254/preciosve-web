@@ -34,19 +34,24 @@
 
     <main>
       <section id="panel-write" class="panel active">
+        <section id="liveResult" class="result live-result">
+          <p class="result-label">Conversión al instante</p>
+          <div id="resultAll" class="result-grid">
+            <div><span>Bolívares</span><strong>—</strong></div>
+            <div><span>Dólares</span><strong>—</strong></div>
+            <div><span>Euros</span><strong>—</strong></div>
+          </div>
+        </section>
         <label class="field">
           <span>Monto</span>
-          <input id="amountInput" type="text" inputmode="decimal" placeholder="Ej: 1.250,50" autocomplete="off" />
+          <input id="amountInput" type="text" inputmode="decimal" placeholder="Ej: 1.250,50" autocomplete="off" enterkeyhint="done" />
         </label>
-        <label class="field">
-          <span>Moneda de entrada</span>
-          <select id="fromCurrency">
-            <option value="VES">Bolívares (Bs)</option>
-            <option value="USD" selected>Dólares (USD)</option>
-            <option value="EUR">Euros (EUR)</option>
-          </select>
-        </label>
-        <button type="button" id="btnConvert" class="primary">Convertir</button>
+        <div class="currency-pills" role="group" aria-label="Moneda de entrada">
+          <button type="button" class="pill" data-currency="VES">Bs</button>
+          <button type="button" class="pill active" data-currency="USD">USD</button>
+          <button type="button" class="pill" data-currency="EUR">EUR</button>
+        </div>
+        <input type="hidden" id="fromCurrency" value="USD" />
       </section>
 
       <section id="panel-camera" class="panel">
@@ -73,7 +78,7 @@
       <section id="resultCard" class="result hidden">
         <p class="result-label">Resultado</p>
         <p id="resultMain" class="result-main"></p>
-        <div id="resultAll" class="result-grid"></div>
+        <div id="resultAllExtra" class="result-grid"></div>
       </section>
 
       <p id="globalError" class="error hidden"></p>
