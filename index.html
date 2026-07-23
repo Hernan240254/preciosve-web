@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A3D30" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PrecioVE" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <title>PrecioVE</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <img src="icons/icon-192.png" alt="" class="brand-icon" width="40" height="40" />
+        <div>
+          <h1>PrecioVE</h1>
+          <p id="ratesLine" class="rates">Cargando tasas…</p>
+        </div>
+      </div>
+      <button type="button" id="btnRefresh" class="ghost" title="Actualizar tasas">↻</button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-mode="write" role="tab">Escribir</button>
+      <button type="button" class="tab" data-mode="camera" role="tab">Cámara</button>
+      <button type="button" class="tab" data-mode="voice" role="tab">Dictado</button>
+    </nav>
+
+    <main>
+      <section id="panel-write" class="panel active">
+        <label class="field">
+          <span>Monto</span>
+          <input id="amountInput" type="text" inputmode="decimal" placeholder="Ej: 1.250,50" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Moneda de entrada</span>
+          <select id="fromCurrency">
+            <option value="VES">Bolívares (Bs)</option>
+            <option value="USD" selected>Dólares (USD)</option>
+            <option value="EUR">Euros (EUR)</option>
+          </select>
+        </label>
+        <button type="button" id="btnConvert" class="primary">Convertir</button>
+      </section>
+
+      <section id="panel-camera" class="panel">
+        <p class="hint">Centra el precio en el marco y toca Capturar. Funciona mejor con luz y números claros.</p>
+        <div class="camera-wrap">
+          <video id="video" playsinline autoplay muted></video>
+          <canvas id="captureCanvas" class="hidden"></canvas>
+          <div class="roi" aria-hidden="true"></div>
+        </div>
+        <div class="row">
+          <button type="button" id="btnStartCam" class="secondary">Abrir cámara</button>
+          <button type="button" id="btnCapture" class="primary" disabled>Capturar</button>
+        </div>
+        <p id="ocrStatus" class="status"></p>
+      </section>
+
+      <section id="panel-voice" class="panel">
+        <p class="hint">Di el precio, por ejemplo: «cincuenta dólares» o «mil doscientos bolívares». En iPhone el dictado depende de Safari y de la red.</p>
+        <button type="button" id="btnVoice" class="primary mic">🎤 Escuchar</button>
+        <p id="voiceStatus" class="status"></p>
+        <p id="voiceHeard" class="heard"></p>
+      </section>
+
+      <section id="resultCard" class="result hidden">
+        <p class="result-label">Resultado</p>
+        <p id="resultMain" class="result-main"></p>
+        <div id="resultAll" class="result-grid"></div>
+      </section>
+
+      <p id="globalError" class="error hidden"></p>
+    </main>
+
+    <footer class="foot">
+      <p>Tasas BCV vía dolarapi · Uso offline con la última tasa guardada</p>
+      <p class="install-tip">En iPhone: Safari → Compartir → <strong>Añadir a pantalla de inicio</strong></p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
